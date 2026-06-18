@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flores azules para ti</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: white;
+      text-align: center;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255,255,255,0.28), transparent 20%),
+        radial-gradient(circle at 80% 15%, rgba(125,185,255,0.25), transparent 30%),
+        linear-gradient(135deg, #071226 0%, #0b2a52 45%, #133d7a 100%);
+    }
+
+    .cielo {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,0.9) 1px, transparent 1.7px),
+        radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1.7px);
+      background-size: 60px 60px, 95px 95px;
+      background-position: 0 0, 35px 25px;
+      opacity: 0.45;
+      animation: moverEstrellas 22s linear infinite;
+    }
+
+    .luna {
+      position: fixed;
+      top: 35px;
+      right: 35px;
+      width: 95px;
+      height: 95px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff, #d9ecff 60%, #9fc5ff);
+      box-shadow: 0 0 45px rgba(194, 223, 255, 0.75);
+      z-index: 1;
+    }
+
+    .suelo {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 170px;
+      background:
+        linear-gradient(180deg, rgba(13, 55, 92, 0.1), rgba(8, 39, 68, 0.9)),
+        linear-gradient(90deg, transparent 0%, transparent 10%, rgba(255,255,255,0.12) 10%, transparent 11%, transparent 21%, rgba(255,255,255,0.12) 21%, transparent 22%, transparent 32%, rgba(255,255,255,0.12) 32%, transparent 33%, transparent 43%, rgba(255,255,255,0.12) 43%, transparent 44%, transparent 54%, rgba(255,255,255,0.12) 54%, transparent 55%, transparent 65%, rgba(255,255,255,0.12) 65%, transparent 66%, transparent 76%, rgba(255,255,255,0.12) 76%, transparent 77%, transparent 87%, rgba(255,255,255,0.12) 87%, transparent 88%, transparent 100%);
+      z-index: 1;
+      opacity: 0.7;
+    }
+
+    .inicio {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,0.16), transparent 35%),
+        linear-gradient(135deg, #06111f, #12315d, #1b5cab);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .inicio.ocultar {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .caja-inicio,
+    .tarjeta {
+      width: 100%;
+      max-width: 540px;
+      border-radius: 36px;
+      padding: 34px 24px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.28);
+      backdrop-filter: blur(16px);
+      box-shadow:
+        0 30px 80px rgba(0,0,0,0.4),
+        inset 0 0 24px rgba(255,255,255,0.08);
+    }
+
+    .caja-inicio h1 {
+      margin: 0 0 12px;
+      font-size: 37px;
+      color: #e8f4ff;
+      text-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    }
+
+    .caja-inicio p {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.6;
+      color: #d9ebff;
+    }
+
+    .carro-zona {
+      position: relative;
+      width: 260px;
+      height: 120px;
+      margin: 24px auto 0;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .carro-zona:hover {
+      transform: scale(1.04);
+    }
+
+    .carro {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      margin: auto;
+      width: 230px;
+      height: 80px;
+    }
+
+    .carro-cuerpo {
+      position: absolute;
+      bottom: 18px;
+      left: 22px;
+      width: 185px;
+      height: 38px;
+      background: linear-gradient(135deg, #60a5fa, #2563eb);
+      border-radius: 18px 24px 12px 12px;
+      box-shadow: inset 0 5px 10px rgba(255,255,255,0.22);
+    }
+
+    .carro-techo {
+      position: absolute;
+      bottom: 45px;
+      left: 60px;
+      width: 95px;
+      height: 28px;
+      background: linear-gradient(135deg, #93c5fd, #3b82f6);
+      border-radius: 18px 20px 10px 10px;
+    }
+
+    .ventana {
+      position: absolute;
+      bottom: 50px;
+      left: 72px;
+      width: 68px;
+      height: 18px;
+      background: rgba(230,245,255,0.85);
+      border-radius: 10px;
+    }
+
+    .luz-delantera,
+    .luz-trasera {
+      position: absolute;
+      width: 12px;
+      height: 10px;
+      bottom: 34px;
+      border-radius: 6px;
+    }
+
+    .luz-delantera {
+      right: 18px;
+      background: #fef08a;
+      box-shadow: 0 0 12px rgba(254, 240, 138, 0.95);
+    }
+
+    .luz-trasera {
+      left: 16px;
+      background: #fda4af;
+      box-shadow: 0 0 10px rgba(253, 164, 175, 0.8);
+    }
+
+    .rueda {
+      position: absolute;
+      bottom: 0;
+      width: 38px;
+      height: 38px;
+      background: #0f172a;
+      border: 5px solid #94a3b8;
+      border-radius: 50%;
+    }
+
+    .rueda.uno { left: 42px; }
+    .rueda.dos { right: 42px; }
+
+    .texto-tocar {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #bfdbfe;
+      opacity: 0.95;
+    }
+
+    .contenido {
+      min-height: 100vh;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      position: relative;
+      z-index: 10;
+      animation: aparecer 1s ease forwards;
+    }
+
+    .tarjeta {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tarjeta::before {
+      content: "";
+      position: absolute;
+      inset: -80px;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255,255,255,0.18), transparent 24%),
+        radial-gradient(circle at 80% 5%, rgba(96,165,250,0.22), transparent 30%),
+        radial-gradient(circle at 50% 100%, rgba(191,219,254,0.14), transparent 36%);
+    }
+
+    h2 {
+      margin: 0 0 6px;
+      font-size: 35px;
+      color: #eff6ff;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    }
+
+    .subtitulo {
+      margin: 0 0 12px;
+      color: #dbeafe;
+      font-size: 16px;
+    }
+
+    .escena {
+      width: 360px;
+      height: 390px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .flor {
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      filter: drop-shadow(0 18px 16px rgba(0,0,0,0.28));
+      animation: respirar 3.5s infinite ease-in-out;
+    }
+
+    .flor.uno {
+      left: 20px;
+      top: 40px;
+    }
+
+    .flor.dos {
+      right: 20px;
+      top: 78px;
+      animation-delay: 0.5s;
+      transform: scale(0.92);
+    }
+
+    .flor.tres {
+      left: 100px;
+      top: 5px;
+      transform: scale(1.03);
+      animation-delay: 1s;
+    }
+
+    .petalo {
+      position: absolute;
+      width: 62px;
+      height: 102px;
+      left: 49px;
+      top: 0;
+      border-radius: 90% 90% 45% 45%;
+      transform-origin: 31px 84px;
+      background:
+        radial-gradient(circle at 35% 18%, rgba(255,255,255,0.9), transparent 22%),
+        linear-gradient(180deg, #dbeafe 0%, #60a5fa 55%, #1d4ed8 100%);
+      box-shadow:
+        inset 0 8px 14px rgba(255,255,255,0.28),
+        0 8px 14px rgba(0,0,0,0.16);
+    }
+
+    .petalo:nth-child(1) { transform: rotate(0deg); }
+    .petalo:nth-child(2) { transform: rotate(45deg); }
+    .petalo:nth-child(3) { transform: rotate(90deg); }
+    .petalo:nth-child(4) { transform: rotate(135deg); }
+    .petalo:nth-child(5) { transform: rotate(180deg); }
+    .petalo:nth-child(6) { transform: rotate(225deg); }
+    .petalo:nth-child(7) { transform: rotate(270deg); }
+    .petalo:nth-child(8) { transform: rotate(315deg); }
+
+    .centro {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      left: 53px;
+      top: 67px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #f8fafc, #93c5fd, #2563eb);
+      box-shadow: 0 0 24px rgba(147,197,253,0.95);
+      z-index: 4;
+    }
+
+    .tallo {
+      position: absolute;
+      width: 11px;
+      height: 150px;
+      top: 145px;
+      background: linear-gradient(180deg, #86efac, #15803d);
+      border-radius: 20px;
+      z-index: -1;
+    }
+
+    .tallo.uno { left: 85px; transform: rotate(7deg); }
+    .tallo.dos { right: 85px; transform: rotate(-7deg); }
+    .tallo.tres { left: 173px; }
+
+    .hoja {
+      position: absolute;
+      width: 72px;
+      height: 38px;
+      background:
+        radial-gradient(circle at 35% 35%, rgba(255,255,255,0.35), transparent 25%),
+        linear-gradient(135deg, #86efac, #15803d);
+      border-radius: 80px 0 80px 0;
+      box-shadow: 0 8px 14px rgba(0,0,0,0.18);
+    }
+
+    .hoja.a { left: 38px; top: 260px; transform: rotate(-28deg); }
+    .hoja.b { right: 38px; top: 260px; transform: rotate(205deg); }
+    .hoja.c { left: 144px; top: 300px; transform: rotate(-12deg); }
+
+    .mensaje-principal {
+      margin: 10px 0 8px;
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.45;
+      color: #eff6ff;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.42);
+    }
+
+    .mensaje-secundario {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.6;
+      color: #dbeafe;
+    }
+
+    .nota {
+      margin-top: 13px;
+      color: #bfdbfe;
+      opacity: 0.88;
+      font-size: 13px;
+    }
+
+    .flotante {
+      position: fixed;
+      bottom: -60px;
+      z-index: 3;
+      font-size: 28px;
+      animation: subir 9s linear infinite;
+      opacity: 0.86;
+      pointer-events: none;
+    }
+
+    .destello {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.9);
+      box-shadow: 0 0 14px rgba(255,255,255,0.95);
+      z-index: 2;
+      animation: chispa 6s linear infinite;
+    }
+
+    #player {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0.01;
+    }
+
+    @keyframes aparecer {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes respirar {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.05) rotate(2deg); }
+    }
+
+    @keyframes subir {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-115vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes chispa {
+      0% {
+        transform: translateY(105vh) scale(0.6);
+        opacity: 0;
+      }
+      20% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-10vh) scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    @keyframes moverEstrellas {
+      from {
+        background-position: 0 0, 35px 25px;
+      }
+      to {
+        background-position: 120px 120px, 185px 145px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .luna {
+        width: 72px;
+        height: 72px;
+        top: 24px;
+        right: 20px;
+      }
+
+      .caja-inicio,
+      .tarjeta {
+        max-width: 94vw;
+        padding: 28px 18px;
+      }
+
+      .caja-inicio h1,
+      h2 {
+        font-size: 30px;
+      }
+
+      .escena {
+        transform: scale(0.88);
+        margin-top: -15px;
+        margin-bottom: -30px;
+      }
+
+      .mensaje-principal {
+        font-size: 21px;
+      }
+
+      .carro-zona {
+        transform: scale(0.92);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="cielo"></div>
+  <div class="luna"></div>
+  <div class="suelo"></div>
+
+  <div class="destello" style="left: 10%; animation-delay: 0s;"></div>
+  <div class="destello" style="left: 25%; animation-delay: 2s;"></div>
+  <div class="destello" style="left: 42%; animation-delay: 4s;"></div>
+  <div class="destello" style="left: 61%; animation-delay: 1s;"></div>
+  <div class="destello" style="left: 78%; animation-delay: 3s;"></div>
+  <div class="destello" style="left: 92%; animation-delay: 5s;"></div>
+
+  <div class="inicio" id="inicio">
+    <div class="caja-inicio">
+      <h1 id="tituloInicio"></h1>
+      <p id="mensajeInicio"></p>
+
+      <div class="carro-zona" onclick="abrirRegalo()" title="Toca el auto">
+        <div class="carro">
+          <div class="carro-techo"></div>
+          <div class="ventana"></div>
+          <div class="carro-cuerpo"></div>
+          <div class="luz-delantera"></div>
+          <div class="luz-trasera"></div>
+          <div class="rueda uno"></div>
+          <div class="rueda dos"></div>
+        </div>
+      </div>
+
+      <div class="texto-tocar" id="textoTocar"></div>
+    </div>
+  </div>
+
+  <main class="contenido" id="contenido">
+    <section class="tarjeta">
+      <h2 id="tituloPrincipal"></h2>
+      <p class="subtitulo" id="subtituloPrincipal"></p>
+
+      <div class="escena">
+        <div class="flor uno">
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="centro"></div>
+        </div>
+
+        <div class="flor dos">
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="centro"></div>
+        </div>
+
+        <div class="flor tres">
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="petalo"></div>
+          <div class="centro"></div>
+        </div>
+
+        <div class="tallo uno"></div>
+        <div class="tallo dos"></div>
+        <div class="tallo tres"></div>
+
+        <div class="hoja a"></div>
+        <div class="hoja b"></div>
+        <div class="hoja c"></div>
+      </div>
+
+      <p class="mensaje-principal" id="mensajePrincipal"></p>
+      <p class="mensaje-secundario" id="mensajeSecundario"></p>
+      <p class="nota" id="notaMusica"></p>
+
+      <div id="player"></div>
+    </section>
+  </main>
+
+  <div class="flotante" style="left: 12%; animation-delay: 0s;">💙</div>
+  <div class="flotante" style="left: 28%; animation-delay: 2s;">✨</div>
+  <div class="flotante" style="left: 46%; animation-delay: 4s;">🩵</div>
+  <div class="flotante" style="left: 65%; animation-delay: 1s;">🌸</div>
+  <div class="flotante" style="left: 82%; animation-delay: 3s;">💙</div>
+
+  <script>
+    /*
+      =====================================================
+      EDITA SOLO ESTA PARTE
+      =====================================================
+    */
+
+    const CONFIGURACION_DEL_REGALO = {
+      tituloPestana: "Flores azules para ese chico especial",
+
+      tituloInicio: "🚗💙 Tengo algo especial para ti 💙🚗",
+      mensajeInicio: "Toca el auto y descubre un detalle hecho con cariño para ese chico especial.",
+      textoTocar: "Toca el auto para abrir el regalo ✨",
+
+      tituloPrincipal: "💙 Flores azules para ti 💙",
+      subtituloPrincipal: "Un detalle bonito para ese chico especial",
+
+      mensajePrincipal: "Para ese chico especial,\ncon cariño sincero 💙",
+      mensajeSecundario: "Estas flores azules simbolizan calma, lealtad, ternura y un sentimiento bonito que quise dedicarte. Que esta noche, este detalle y esta canción te recuerden lo especial que eres.",
+      notaMusica: "La música comienza al tocar el auto.",
+
+      /*
+        Pega aquí el ID del video de YouTube.
+        Ejemplo:
+        https://www.youtube.com/watch?v=ABC123XYZ
+        ID = ABC123XYZ
+      */
+      youtubeVideoID: "REEMPLAZA_AQUI_EL_ID"
+    };
+
+    /*
+      =====================================================
+      DESDE AQUÍ YA NO NECESITAS MODIFICAR NADA
+      =====================================================
+    */
+
+    document.title = CONFIGURACION_DEL_REGALO.tituloPestana;
+    document.getElementById("tituloInicio").innerHTML = CONFIGURACION_DEL_REGALO.tituloInicio;
+    document.getElementById("mensajeInicio").innerHTML = CONFIGURACION_DEL_REGALO.mensajeInicio;
+    document.getElementById("textoTocar").innerHTML = CONFIGURACION_DEL_REGALO.textoTocar;
+
+    document.getElementById("tituloPrincipal").innerHTML = CONFIGURACION_DEL_REGALO.tituloPrincipal;
+    document.getElementById("subtituloPrincipal").innerHTML = CONFIGURACION_DEL_REGALO.subtituloPrincipal;
+    document.getElementById("mensajePrincipal").innerHTML =
+      CONFIGURACION_DEL_REGALO.mensajePrincipal.replace(/\n/g, "<br>");
+    document.getElementById("mensajeSecundario").innerHTML = CONFIGURACION_DEL_REGALO.mensajeSecundario;
+    document.getElementById("notaMusica").innerHTML = CONFIGURACION_DEL_REGALO.notaMusica;
+
+    function abrirRegalo() {
+      const inicio = document.getElementById("inicio");
+      const contenido = document.getElementById("contenido");
+
+      inicio.classList.add("ocultar");
+
+      setTimeout(() => {
+        inicio.style.display = "none";
+        contenido.style.display = "flex";
+      }, 700);
+
+      const videoID = CONFIGURACION_DEL_REGALO.youtubeVideoID;
+
+      if (videoID && videoID !== "REEMPLAZA_AQUI_EL_ID") {
+        document.getElementById("player").innerHTML = `
+          <iframe
+            width="1"
+            height="1"
+            src="https://www.youtube.com/embed/${videoID}?autoplay=1&loop=1&playlist=${videoID}"
+            title="Música de fondo"
+            frameborder="0"
+            allow="autoplay; encrypted-media">
+          </iframe>
+        `;
+      }
+    }
+  </script>
+
+</body>
+</html>
